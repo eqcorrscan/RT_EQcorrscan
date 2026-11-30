@@ -65,12 +65,17 @@ def aftershock_map(
 
     mags = np.nan_to_num(cat_df.Magnitude.to_numpy(), nan=3.0)
     mainshock_origin = mainshock.preferred_origin() or mainshock.origins[-1]
+    times = cat_df["Origin Time (UTC)"].to_numpy()
+    # Changes to pandas and numpy for different pythons end up with times
+    # variably being datetime64 or pandas timestamp. We need numpy datetime64
+    if isinstance(times[0], pd.Timestamp):
+        times = np.array([t.to_numpy() for t in times])
 
     fig = _eq_map(
         lats=cat_df.Latitude.to_numpy(),
         lons=cat_df.Longitude.to_numpy(),
         depths=cat_df["Depth (km)"].to_numpy(),
-        times=cat_df["Origin Time (UTC)"].to_numpy(),
+        times=times,
         mags=mags,
         middle_lon=mainshock_origin.longitude,
         middle_lat=mainshock_origin.latitude,
